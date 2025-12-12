@@ -1,6 +1,7 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   Sidebar,
   SidebarContent,
@@ -12,7 +13,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 import {
   LayoutDashboard,
   IdCard,
@@ -24,125 +25,132 @@ import {
   Bell,
   LogOut,
   Loader2,
-} from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Progress } from "@/components/ui/progress"
-import { useAuth } from "@/contexts/auth-context"
-import { NotificationBadge } from "@/components/notification-badge"
-import { authenticatedFetch } from "@/lib/fetch-client"
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Progress } from "@/components/ui/progress";
+import { useAuth } from "@/contexts/auth-context";
+import { NotificationBadge } from "@/components/notification-badge";
+import { authenticatedFetch } from "@/lib/fetch-client";
 
-// Sidebar drives in-dashboard tabs via query params.
+// Sidebar navigation with direct routes to existing pages
 const menuItems = [
   { title: "Dashboard", url: "/dashboard/student", icon: LayoutDashboard },
   {
-    title: "Profile & Academic",
-    url: "/dashboard/student?tab=profile",
-    icon: IdCard,
-  },
-  {
-    title: "Topic Proposal",
-    url: "/dashboard/student?tab=topic",
+    title: "My Project",
+    url: "/dashboard/student/project",
     icon: FileText,
   },
   {
-    title: "Chapter Submission",
-    url: "/dashboard/student?tab=chapters",
+    title: "Progress & Milestones",
+    url: "/dashboard/student/progress",
+    icon: IdCard,
+  },
+  {
+    title: "Upload Documents",
+    url: "/dashboard/student/upload",
     icon: BookOpen,
   },
   {
-    title: "Communication/Chat",
-    url: "/dashboard/student?tab=communication",
-    icon: MessageSquare,
-  },
-  {
-    title: "Plagiarism & Final Draft",
-    url: "/dashboard/student?tab=plagiarism",
+    title: "My Submissions",
+    url: "/dashboard/student/submissions",
     icon: ShieldCheck,
   },
   {
-    title: "Viva / Defense",
-    url: "/dashboard/student?tab=viva",
+    title: "Messages",
+    url: "/dashboard/student/messages",
+    icon: MessageSquare,
+  },
+  {
+    title: "Calendar",
+    url: "/dashboard/student/calendar",
     icon: GraduationCap,
   },
-]
+];
 
 const toolsItems = [
   {
     title: "Notifications",
-    url: "/dashboard/student?tab=notifications",
+    url: "/dashboard/student/notifications",
     icon: Bell,
-    badge: true, // Indicate this item should show notification badge
+    badge: true,
   },
-]
+];
 
 export function StudentSidebar() {
-  const { signOut, signingOut, user } = useAuth()
-  const [userProfile, setUserProfile] = useState<any>(null)
-  const [progress, setProgress] = useState<number>(0)
-  const [isLoadingProfile, setIsLoadingProfile] = useState(true)
+  const { signOut, signingOut, user } = useAuth();
+  const [userProfile, setUserProfile] = useState<any>(null);
+  const [progress, setProgress] = useState<number>(0);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
 
   // Fetch user profile and progress
   useEffect(() => {
     const fetchUserData = async () => {
-      if (!user) return
+      if (!user) return;
 
-      setIsLoadingProfile(true)
+      setIsLoadingProfile(true);
       try {
         // Fetch user profile
-        const profileResponse = await authenticatedFetch("/api/auth/user")
+        const profileResponse = await authenticatedFetch("/api/auth/user");
         if (profileResponse.ok) {
-          const profile = await profileResponse.json()
-          setUserProfile(profile)
+          const profile = await profileResponse.json();
+          setUserProfile(profile);
         }
 
         // Fetch project and calculate progress
-        const projectResponse = await authenticatedFetch("/api/projects")
+        const projectResponse = await authenticatedFetch("/api/projects");
         if (projectResponse.ok) {
-          const projects = await projectResponse.json()
+          const projects = await projectResponse.json();
           const studentProject = Array.isArray(projects)
             ? projects.find((p: any) => p.student_id === user.id) || projects[0]
-            : projects
+            : projects;
 
           if (studentProject) {
             // Fetch milestones to calculate progress
-            const milestonesResponse = await authenticatedFetch(`/api/milestones?projectId=${studentProject.id}`)
+            const milestonesResponse = await authenticatedFetch(
+              `/api/milestones?projectId=${studentProject.id}`
+            );
             if (milestonesResponse.ok) {
-              const milestones = await milestonesResponse.json()
-              const milestonesArray = Array.isArray(milestones) ? milestones : []
-              
+              const milestones = await milestonesResponse.json();
+              const milestonesArray = Array.isArray(milestones)
+                ? milestones
+                : [];
+
               if (milestonesArray.length > 0) {
                 const completedCount = milestonesArray.filter(
-                  (m: any) => m.completed === true || m.status === 'completed'
-                ).length
-                const calculatedProgress = completedCount > 0 
-                  ? Math.round((completedCount / milestonesArray.length) * 100)
-                  : 0
-                setProgress(calculatedProgress)
+                  (m: any) => m.completed === true || m.status === "completed"
+                ).length;
+                const calculatedProgress =
+                  completedCount > 0
+                    ? Math.round(
+                        (completedCount / milestonesArray.length) * 100
+                      )
+                    : 0;
+                setProgress(calculatedProgress);
               } else {
-                setProgress(0)
+                setProgress(0);
               }
             }
           }
         }
       } catch (error) {
-        console.error("Error fetching user data:", error)
+        console.error("Error fetching user data:", error);
       } finally {
-        setIsLoadingProfile(false)
+        setIsLoadingProfile(false);
       }
-    }
+    };
 
-    fetchUserData()
-  }, [user])
+    fetchUserData();
+  }, [user]);
 
   // Calculate progress status message
   const getProgressStatus = () => {
-    if (progress === 0) return "Getting started"
-    if (progress < 25) return "Early stage"
-    if (progress < 50) return "Making progress"
-    if (progress < 75) return "On track"
-    if (progress < 100) return "Almost there"
-    return "Completed"
-  }
+    if (progress === 0) return "Getting started";
+    if (progress < 25) return "Early stage";
+    if (progress < 50) return "Making progress";
+    if (progress < 75) return "On track";
+    if (progress < 100) return "Almost there";
+    return "Completed";
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -152,8 +160,12 @@ export function StudentSidebar() {
             <span className="text-white font-bold text-sm">A+</span>
           </div>
           <div className="group-data-[collapsible=icon]:hidden">
-            <h2 className="font-semibold text-gray-900 group-data-[collapsible=icon]:hidden">A+ Creation</h2>
-            <p className="text-xs text-gray-600 group-data-[collapsible=icon]:hidden">Student Portal</p>
+            <h2 className="font-semibold text-gray-900 group-data-[collapsible=icon]:hidden">
+              A+ Creation
+            </h2>
+            <p className="text-xs text-gray-600 group-data-[collapsible=icon]:hidden">
+              Student Portal
+            </p>
           </div>
         </div>
 
@@ -166,11 +178,17 @@ export function StudentSidebar() {
           ) : (
             <>
               <div className="flex justify-between items-center mb-2">
-                <span className="text-sm font-medium text-gray-900">Overall Progress</span>
-                <span className="text-sm font-bold text-gray-900">{progress}%</span>
+                <span className="text-sm font-medium text-gray-900">
+                  Overall Progress
+                </span>
+                <span className="text-sm font-bold text-gray-900">
+                  {progress}%
+                </span>
               </div>
               <Progress value={progress} className="h-2" />
-              <p className="text-xs text-gray-600 mt-1">{getProgressStatus()}</p>
+              <p className="text-xs text-gray-600 mt-1">
+                {getProgressStatus()}
+              </p>
             </>
           )}
         </div>
@@ -184,10 +202,10 @@ export function StudentSidebar() {
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild tooltip={item.title}>
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -202,7 +220,7 @@ export function StudentSidebar() {
               {toolsItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild tooltip={item.title}>
-                    <a href={item.url} className="relative">
+                    <Link href={item.url} className="relative">
                       <item.icon />
                       <span>{item.title}</span>
                       {item.title === "Notifications" && (
@@ -210,7 +228,7 @@ export function StudentSidebar() {
                           <NotificationBadge showCount={false} flashOnNew />
                         </span>
                       )}
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -224,11 +242,20 @@ export function StudentSidebar() {
           <SidebarMenuItem>
             <div className="flex items-center space-x-3 px-2 py-2 group-data-[collapsible=icon]:justify-center">
               <Avatar className="h-8 w-8 flex-shrink-0">
-                <AvatarImage src="/placeholder.svg?height=32&width=32" alt={userProfile ? `${userProfile.first_name} ${userProfile.last_name}` : "Student"} />
+                <AvatarImage
+                  src="/placeholder.svg?height=32&width=32"
+                  alt={
+                    userProfile
+                      ? `${userProfile.first_name} ${userProfile.last_name}`
+                      : "Student"
+                  }
+                />
                 <AvatarFallback>
-                  {userProfile 
-                    ? `${userProfile.first_name?.[0] || ''}${userProfile.last_name?.[0] || ''}`
-                    : user?.email?.[0]?.toUpperCase() || 'U'}
+                  {userProfile
+                    ? `${userProfile.first_name?.[0] || ""}${
+                        userProfile.last_name?.[0] || ""
+                      }`
+                    : user?.email?.[0]?.toUpperCase() || "U"}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
@@ -240,12 +267,14 @@ export function StudentSidebar() {
                 ) : (
                   <>
                     <p className="text-sm font-medium truncate text-gray-900">
-                      {userProfile 
-                        ? `${userProfile.first_name || ''} ${userProfile.last_name || ''}`.trim() || user?.email
-                        : user?.email || 'Student'}
+                      {userProfile
+                        ? `${userProfile.first_name || ""} ${
+                            userProfile.last_name || ""
+                          }`.trim() || user?.email
+                        : user?.email || "Student"}
                     </p>
                     <p className="text-xs text-gray-600 truncate">
-                      {userProfile?.student_id || user?.email || ''}
+                      {userProfile?.student_id || user?.email || ""}
                     </p>
                   </>
                 )}
@@ -275,5 +304,5 @@ export function StudentSidebar() {
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
-  )
+  );
 }

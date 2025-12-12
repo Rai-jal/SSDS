@@ -1,5 +1,6 @@
-"use client"
+"use client";
 
+import Link from "next/link";
 import {
   Sidebar,
   SidebarContent,
@@ -11,7 +12,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 import {
   LayoutDashboard,
   Building2,
@@ -23,9 +24,9 @@ import {
   Bell,
   LogOut,
   Loader2,
-} from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useAuth } from "@/contexts/auth-context"
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAuth } from "@/contexts/auth-context";
 
 const menuItems = [
   {
@@ -34,36 +35,41 @@ const menuItems = [
     icon: LayoutDashboard,
   },
   {
-    title: "Academic Setup",
-    url: "/dashboard/admin?tab=academic",
+    title: "Academic Years",
+    url: "/dashboard/admin/academic-years",
     icon: Building2,
   },
   {
-    title: "User & Role Management",
-    url: "/dashboard/admin?tab=userRoles",
+    title: "User Management",
+    url: "/dashboard/admin/users",
     icon: UserCog,
   },
   {
-    title: "Research Administration",
-    url: "/dashboard/admin?tab=researchAdmin",
+    title: "Students",
+    url: "/dashboard/admin/students",
     icon: Library,
   },
   {
-    title: "Monitoring & Analytics",
-    url: "/dashboard/admin?tab=monitoring",
+    title: "Supervisors",
+    url: "/dashboard/admin/supervisors",
     icon: BarChart3,
   },
   {
-    title: "Digital Library",
-    url: "/dashboard/admin?tab=digitalLibrary",
+    title: "Reports & Analytics",
+    url: "/dashboard/admin/reports",
     icon: FileText,
   },
-]
+  {
+    title: "Departments",
+    url: "/dashboard/admin/departments",
+    icon: Building2,
+  },
+];
 
 const settingsItems = [
   {
     title: "Settings",
-    url: "/dashboard/admin?tab=settings",
+    url: "/dashboard/admin/settings",
     icon: Settings,
   },
   {
@@ -71,10 +77,15 @@ const settingsItems = [
     url: "/dashboard/admin/notifications",
     icon: Bell,
   },
-]
+  {
+    title: "Calendar",
+    url: "/dashboard/admin/calendar",
+    icon: Building2,
+  },
+];
 
 export function AdminSidebar() {
-  const { signOut, signingOut } = useAuth()
+  const { signOut, signingOut } = useAuth();
 
   return (
     <Sidebar collapsible="icon">
@@ -98,10 +109,10 @@ export function AdminSidebar() {
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild tooltip={item.title}>
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -116,10 +127,10 @@ export function AdminSidebar() {
               {settingsItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild tooltip={item.title}>
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -133,11 +144,16 @@ export function AdminSidebar() {
           <SidebarMenuItem>
             <div className="flex items-center space-x-3 px-2 py-2 group-data-[collapsible=icon]:justify-center">
               <Avatar className="h-8 w-8 flex-shrink-0">
-                <AvatarImage src="/placeholder.svg?height=32&width=32" alt="Admin" />
+                <AvatarImage
+                  src="/placeholder.svg?height=32&width=32"
+                  alt="Admin"
+                />
                 <AvatarFallback>AD</AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
-                <p className="text-sm font-medium truncate text-gray-900">Admin User</p>
+                <p className="text-sm font-medium truncate text-gray-900">
+                  Admin User
+                </p>
                 <p className="text-xs text-gray-600 truncate">admin@cu.sl</p>
               </div>
             </div>
@@ -165,5 +181,5 @@ export function AdminSidebar() {
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
-  )
+  );
 }

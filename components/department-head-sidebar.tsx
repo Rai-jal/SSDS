@@ -1,6 +1,7 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   Sidebar,
   SidebarContent,
@@ -12,7 +13,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 import {
   LayoutDashboard,
   Users,
@@ -24,13 +25,13 @@ import {
   BarChart3,
   LogOut,
   Loader2,
-} from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useAuth } from "@/contexts/auth-context"
-import { authenticatedFetch } from "@/lib/fetch-client"
-import { NotificationBadge } from "@/components/notification-badge"
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAuth } from "@/contexts/auth-context";
+import { authenticatedFetch } from "@/lib/fetch-client";
+import { NotificationBadge } from "@/components/notification-badge";
 
-// Sidebar links map to the in-page tabs via query params to land the user directly on each tab.
+// Sidebar navigation with direct routes to existing pages
 const menuItems = [
   {
     title: "Dashboard",
@@ -38,72 +39,67 @@ const menuItems = [
     icon: LayoutDashboard,
   },
   {
-    title: "Student Management",
-    url: "/dashboard/department-head?tab=student-management",
-    icon: Users,
-  },
-  {
-    title: "Topic Proposals",
-    url: "/dashboard/department-head?tab=topic-proposals",
-    icon: FileText,
-  },
-  {
-    title: "Assign Supervisor",
-    url: "/dashboard/department-head?tab=assign-supervisor",
+    title: "Assign Supervisors",
+    url: "/dashboard/department-head/assign",
     icon: UserPlus,
   },
   {
-    title: "Progress Tracker",
-    url: "/dashboard/department-head?tab=progress-tracker",
+    title: "Progress Tracking",
+    url: "/dashboard/department-head/progress",
     icon: TrendingUp,
   },
-]
+  {
+    title: "Viva & Defense",
+    url: "/dashboard/department-head/viva",
+    icon: CalendarDays,
+  },
+];
 
-// Tools section hosts quality, viva, and analytics per request.
+// Tools section
 const toolsItems = [
   {
-    title: "Quality Assurance",
-    url: "/dashboard/department-head?tab=quality-assurance",
-    icon: ShieldCheck,
+    title: "Topic Approvals",
+    url: "/dashboard/department-head",
+    icon: FileText,
   },
   {
-    title: "Viva / Defense",
-    url: "/dashboard/department-head?tab=viva-panel",
-    icon: CalendarDays,
+    title: "Student Overview",
+    url: "/dashboard/department-head",
+    icon: Users,
   },
   {
     title: "Department Analytics",
-    url: "/dashboard/department-head?tab=department-analytics",
+    url: "/dashboard/department-head/progress",
     icon: BarChart3,
   },
-]
+];
 
 export function DepartmentHeadSidebar() {
-  const { signOut, signingOut, user } = useAuth()
-  const [userProfile, setUserProfile] = useState<any>(null)
-  const [isLoadingProfile, setIsLoadingProfile] = useState(true)
+  const { signOut, signingOut, user } = useAuth();
+  const [userProfile, setUserProfile] = useState<any>(null);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
 
   // Fetch user profile
   useEffect(() => {
     const fetchUserProfile = async () => {
-      if (!user) return
+      if (!user) return;
 
-      setIsLoadingProfile(true)
+      setIsLoadingProfile(true);
       try {
-        const profileResponse = await authenticatedFetch("/api/auth/user")
+        const profileResponse = await authenticatedFetch("/api/auth/user");
         if (profileResponse.ok) {
-          const profile = await profileResponse.json()
-          setUserProfile(profile)
+          const profile = await profileResponse.json();
+          setUserProfile(profile);
         }
       } catch (error) {
-        console.error("Error fetching user profile:", error)
+        console.error("Error fetching user profile:", error);
       } finally {
-        setIsLoadingProfile(false)
+        setIsLoadingProfile(false);
       }
-    }
+    };
 
-    fetchUserProfile()
-  }, [user])
+    fetchUserProfile();
+  }, [user]);
 
   return (
     <Sidebar collapsible="icon">
@@ -127,10 +123,10 @@ export function DepartmentHeadSidebar() {
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild tooltip={item.title}>
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -145,7 +141,7 @@ export function DepartmentHeadSidebar() {
               {toolsItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild tooltip={item.title}>
-                    <a href={item.url} className="relative">
+                    <Link href={item.url} className="relative">
                       <item.icon />
                       <span>{item.title}</span>
                       {item.title === "Notifications" && (
@@ -153,7 +149,7 @@ export function DepartmentHeadSidebar() {
                           <NotificationBadge showCount={false} flashOnNew />
                         </span>
                       )}
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -168,24 +164,30 @@ export function DepartmentHeadSidebar() {
             <div className="flex items-center space-x-3 px-2 py-2 group-data-[collapsible=icon]:justify-center">
               <Avatar className="h-8 w-8 flex-shrink-0">
                 {userProfile?.avatar_url && (
-                  <AvatarImage 
-                    src={userProfile.avatar_url} 
-                    alt={userProfile ? `${userProfile.first_name} ${userProfile.last_name}` : "Department Head"} 
+                  <AvatarImage
+                    src={userProfile.avatar_url}
+                    alt={
+                      userProfile
+                        ? `${userProfile.first_name} ${userProfile.last_name}`
+                        : "Department Head"
+                    }
                   />
                 )}
                 <AvatarFallback className="bg-green-100 text-green-700 text-sm font-semibold">
                   {isLoadingProfile ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : userProfile?.first_name && userProfile?.last_name ? (
-                    `${(userProfile.first_name[0] || '').toUpperCase()}${(userProfile.last_name[0] || '').toUpperCase()}`
+                    `${(userProfile.first_name[0] || "").toUpperCase()}${(
+                      userProfile.last_name[0] || ""
+                    ).toUpperCase()}`
                   ) : userProfile?.first_name ? (
-                    (userProfile.first_name[0] || 'D').toUpperCase()
+                    (userProfile.first_name[0] || "D").toUpperCase()
                   ) : userProfile?.last_name ? (
-                    (userProfile.last_name[0] || 'D').toUpperCase()
+                    (userProfile.last_name[0] || "D").toUpperCase()
                   ) : user?.email ? (
-                    (user.email[0] || 'D').toUpperCase()
+                    (user.email[0] || "D").toUpperCase()
                   ) : (
-                    'D'
+                    "D"
                   )}
                 </AvatarFallback>
               </Avatar>
@@ -200,11 +202,11 @@ export function DepartmentHeadSidebar() {
                     <p className="text-sm font-medium truncate text-gray-900">
                       {userProfile?.first_name && userProfile?.last_name
                         ? `${userProfile.first_name} ${userProfile.last_name}`
-                        : userProfile?.first_name 
-                          ? userProfile.first_name
-                          : userProfile?.last_name
-                            ? userProfile.last_name
-                            : 'Department Head'}
+                        : userProfile?.first_name
+                        ? userProfile.first_name
+                        : userProfile?.last_name
+                        ? userProfile.last_name
+                        : "Department Head"}
                     </p>
                     <p className="text-xs text-gray-600 truncate">
                       {userProfile?.department || "Department Head"}
@@ -237,6 +239,5 @@ export function DepartmentHeadSidebar() {
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
-  )
+  );
 }
-

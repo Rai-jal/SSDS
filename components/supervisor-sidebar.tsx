@@ -1,6 +1,7 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   Sidebar,
   SidebarContent,
@@ -13,7 +14,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 import {
   LayoutDashboard,
   Users,
@@ -25,12 +26,12 @@ import {
   Bell,
   LogOut,
   Loader2,
-} from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useAuth } from "@/contexts/auth-context"
-import { authenticatedFetch } from "@/lib/fetch-client"
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAuth } from "@/contexts/auth-context";
+import { authenticatedFetch } from "@/lib/fetch-client";
 
-// Sidebar drives the dashboard tabs via query params.
+// Sidebar navigation with direct routes to existing pages
 const menuItems = [
   {
     title: "Dashboard",
@@ -39,65 +40,70 @@ const menuItems = [
   },
   {
     title: "My Students",
-    url: "/dashboard/supervisor?tab=my-students",
+    url: "/dashboard/supervisor/students",
     icon: Users,
   },
   {
-    title: "Chapter Review Queue",
-    url: "/dashboard/supervisor?tab=chapter-review",
+    title: "Submissions & Reviews",
+    url: "/dashboard/supervisor/submissions",
     icon: FileText,
   },
   {
-    title: "Corrections & Feedback",
-    url: "/dashboard/supervisor?tab=corrections-feedback",
+    title: "Grades & Assessment",
+    url: "/dashboard/supervisor/grades",
+    icon: ClipboardCheck,
+  },
+  {
+    title: "Messages",
+    url: "/dashboard/supervisor/messages",
     icon: MessageSquare,
   },
   {
-    title: "Quality Screening",
-    url: "/dashboard/supervisor?tab=quality-screening",
-    icon: ShieldCheck,
-  },
-  {
-    title: "Final Sign-Off",
-    url: "/dashboard/supervisor?tab=final-signoff",
+    title: "Calendar & Meetings",
+    url: "/dashboard/supervisor/calendar",
     icon: CheckCircle2,
   },
-]
+  {
+    title: "Analytics",
+    url: "/dashboard/supervisor/analytics",
+    icon: ShieldCheck,
+  },
+];
 
 const toolsItems = [
   {
     title: "Notifications",
-    url: "/dashboard/supervisor?tab=notifications",
+    url: "/dashboard/supervisor/notifications",
     icon: Bell,
   },
-]
+];
 
 export function SupervisorSidebar() {
-  const { signOut, signingOut, user } = useAuth()
-  const [userProfile, setUserProfile] = useState<any>(null)
-  const [isLoadingProfile, setIsLoadingProfile] = useState(true)
+  const { signOut, signingOut, user } = useAuth();
+  const [userProfile, setUserProfile] = useState<any>(null);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
 
   // Fetch user profile
   useEffect(() => {
     const fetchUserProfile = async () => {
-      if (!user) return
+      if (!user) return;
 
-      setIsLoadingProfile(true)
+      setIsLoadingProfile(true);
       try {
-        const profileResponse = await authenticatedFetch("/api/auth/user")
+        const profileResponse = await authenticatedFetch("/api/auth/user");
         if (profileResponse.ok) {
-          const profile = await profileResponse.json()
-          setUserProfile(profile)
+          const profile = await profileResponse.json();
+          setUserProfile(profile);
         }
       } catch (error) {
-        console.error("Error fetching user profile:", error)
+        console.error("Error fetching user profile:", error);
       } finally {
-        setIsLoadingProfile(false)
+        setIsLoadingProfile(false);
       }
-    }
+    };
 
-    fetchUserProfile()
-  }, [user])
+    fetchUserProfile();
+  }, [user]);
 
   return (
     <Sidebar collapsible="icon">
@@ -121,10 +127,10 @@ export function SupervisorSidebar() {
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild tooltip={item.title}>
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -139,10 +145,10 @@ export function SupervisorSidebar() {
               {toolsItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild tooltip={item.title}>
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -157,24 +163,30 @@ export function SupervisorSidebar() {
             <div className="flex items-center space-x-3 px-2 py-2 group-data-[collapsible=icon]:justify-center">
               <Avatar className="h-8 w-8 flex-shrink-0">
                 {userProfile?.avatar_url && (
-                  <AvatarImage 
-                    src={userProfile.avatar_url} 
-                    alt={userProfile ? `${userProfile.first_name} ${userProfile.last_name}` : "Supervisor"} 
+                  <AvatarImage
+                    src={userProfile.avatar_url}
+                    alt={
+                      userProfile
+                        ? `${userProfile.first_name} ${userProfile.last_name}`
+                        : "Supervisor"
+                    }
                   />
                 )}
                 <AvatarFallback className="bg-green-100 text-green-700 text-sm font-semibold">
                   {isLoadingProfile ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : userProfile?.first_name && userProfile?.last_name ? (
-                    `${(userProfile.first_name[0] || '').toUpperCase()}${(userProfile.last_name[0] || '').toUpperCase()}`
+                    `${(userProfile.first_name[0] || "").toUpperCase()}${(
+                      userProfile.last_name[0] || ""
+                    ).toUpperCase()}`
                   ) : userProfile?.first_name ? (
-                    (userProfile.first_name[0] || 'S').toUpperCase()
+                    (userProfile.first_name[0] || "S").toUpperCase()
                   ) : userProfile?.last_name ? (
-                    (userProfile.last_name[0] || 'S').toUpperCase()
+                    (userProfile.last_name[0] || "S").toUpperCase()
                   ) : user?.email ? (
-                    (user.email[0] || 'S').toUpperCase()
+                    (user.email[0] || "S").toUpperCase()
                   ) : (
-                    'S'
+                    "S"
                   )}
                 </AvatarFallback>
               </Avatar>
@@ -189,11 +201,11 @@ export function SupervisorSidebar() {
                     <p className="text-sm font-medium truncate text-gray-900">
                       {userProfile?.first_name && userProfile?.last_name
                         ? `${userProfile.first_name} ${userProfile.last_name}`
-                        : userProfile?.first_name 
-                          ? userProfile.first_name
-                          : userProfile?.last_name
-                            ? userProfile.last_name
-                            : 'Supervisor'}
+                        : userProfile?.first_name
+                        ? userProfile.first_name
+                        : userProfile?.last_name
+                        ? userProfile.last_name
+                        : "Supervisor"}
                     </p>
                     <p className="text-xs text-gray-600 truncate">
                       {userProfile?.department || "Supervisor"}
@@ -226,5 +238,5 @@ export function SupervisorSidebar() {
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
-  )
+  );
 }
