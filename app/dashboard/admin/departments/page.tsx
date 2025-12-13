@@ -21,6 +21,17 @@ import { useToast } from "@/components/ui/use-toast";
 import { authenticatedFetch } from "@/lib/fetch-client";
 import { Loader2, Plus, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+// Utility function to generate ID from name
+function generateIdFromName(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "") // Remove special characters
+    .replace(/\s+/g, "-") // Replace spaces with hyphens
+    .replace(/-+/g, "-") // Remove multiple hyphens
+    .substring(0, 50); // Limit length
+}
 import {
   Dialog,
   DialogContent,
@@ -169,7 +180,10 @@ export default function AdminDepartmentsPage() {
       };
 
       const method = editing ? "PATCH" : "POST";
-      const body = editing ? { ...payload, id: editing.id } : payload;
+      const generatedId = !editing ? generateIdFromName(form.name) : undefined;
+      const body = editing 
+        ? { ...payload, id: editing.id } 
+        : { ...payload, id: generatedId };
 
       const res = await authenticatedFetch("/api/admin/departments", {
         method,
@@ -219,9 +233,12 @@ export default function AdminDepartmentsPage() {
       }
 
       const method = editingProgramme ? "PATCH" : "POST";
+      const generatedId = !editingProgramme 
+        ? `${programmeForm.department_id}-${generateIdFromName(programmeForm.name)}`
+        : undefined;
       const body = editingProgramme
         ? { ...payload, id: editingProgramme.id }
-        : payload;
+        : { ...payload, id: generatedId };
 
       const res = await authenticatedFetch("/api/admin/programmes", {
         method,

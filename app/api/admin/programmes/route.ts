@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   try {
     const { supabase } = await requireAuth(request, "admin");
     const body = await parseJson(request);
-    const { name, code, description, department_id } = body || {};
+    const { id, name, code, description, department_id } = body || {};
 
     if (!name || !department_id) {
       return NextResponse.json(
@@ -58,9 +58,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!id || typeof id !== "string") {
+      return NextResponse.json(
+        { error: "Programme ID is required" },
+        { status: 400 }
+      );
+    }
+
     const { data, error } = await supabase
       .from("programmes")
       .insert({
+        id,
         name,
         code: code || null,
         description: description || null,

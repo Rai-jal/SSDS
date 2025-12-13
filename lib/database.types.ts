@@ -39,6 +39,7 @@ export interface Database {
           last_name: string
           role: "admin" | "supervisor" | "student" | "department_head"
           department: string | null
+          department_id: string | null
           student_id: string | null
           is_active: boolean
           last_login: string | null
@@ -54,6 +55,7 @@ export interface Database {
           last_name: string
           role: "admin" | "supervisor" | "student" | "department_head"
           department?: string | null
+          department_id?: string | null
           student_id?: string | null
           is_active?: boolean
           last_login?: string | null
@@ -69,6 +71,7 @@ export interface Database {
           last_name?: string
           role?: "admin" | "supervisor" | "student"
           department?: string | null
+          department_id?: string | null
           student_id?: string | null
           is_active?: boolean
           last_login?: string | null
@@ -162,6 +165,67 @@ export interface Database {
           version?: string
           is_latest?: boolean
           created_at?: string
+        }
+      }
+      departments: {
+        Row: {
+          id: string
+          university_id: string
+          name: string
+          code: string | null
+          description: string | null
+          head_id: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          university_id: string
+          name: string
+          code?: string | null
+          description?: string | null
+          head_id?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          university_id?: string
+          name?: string
+          code?: string | null
+          description?: string | null
+          head_id?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      programmes: {
+        Row: {
+          id: string
+          department_id: string
+          name: string
+          code: string | null
+          description: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          department_id: string
+          name: string
+          code?: string | null
+          description?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          department_id?: string
+          name?: string
+          code?: string | null
+          description?: string | null
+          created_at?: string
+          updated_at?: string
         }
       }
       notifications: {

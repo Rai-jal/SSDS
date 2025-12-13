@@ -77,12 +77,19 @@ export async function POST(request: NextRequest) {
   try {
     const { supabase, user } = await requireAuth(request, "admin");
     const body = await request.json();
-    const { name, code, description, head_email } = body || {};
+    const { id, name, code, description, head_email } = body || {};
     const supabaseAdmin = getServiceSupabase();
 
     if (!name || typeof name !== "string") {
       return NextResponse.json(
         { error: "Name is required" },
+        { status: 400 }
+      );
+    }
+
+    if (!id || typeof id !== "string") {
+      return NextResponse.json(
+        { error: "Department ID is required" },
         { status: 400 }
       );
     }
@@ -138,6 +145,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await supabaseAdmin
       .from("departments")
       .insert({
+        id,
         name,
         code: code || null,
         description: description || null,
